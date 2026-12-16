@@ -1,22 +1,29 @@
 # Optimal tower heights for Szemerédi’s regularity lemma
 
-Lean certificate for the **17 December 2026 manuscript, version 2**.
-The paper compares a single equitable partition of a graph with independent
-partitions of the rows and columns of its adjacency matrix. This repository
-contains the proofs and build configuration, not the manuscript.
+Lean 4 formalization of the paper by **Ruonan Li and Chuandong Xu**
+(17 December 2026). This repository contains the proofs and build
+configuration, not the manuscript.
+
+The paper shows that requiring the same partition on both axes of an
+adjacency matrix changes the optimal tower height. When all four parameters are
+$\varepsilon$, the height is
+$\Theta(\varepsilon^{-9/2}/\log(1/\varepsilon))$ for a common equitable
+partition and $\Theta(\varepsilon^{-4})$ for independent row and column
+partitions. The separation holds even for the same symmetric adjacency matrix.
 
 ## Reproducing the checks
 
-Use [Elan](https://github.com/leanprover/elan) and Git. From the repository
-root, run:
+Install [Elan](https://github.com/leanprover/elan) and Git, then run:
 
 ```sh
+git clone https://github.com/Yazum/regularity-tower-height.git
+cd regularity-tower-height
 lake exe cache get
 lake build
 lake env lean Papers/RegularityTowerHeight.lean
 ```
 
-The first command retrieves Mathlib's build cache. The toolchain and
+`lake exe cache get` retrieves Mathlib's build cache. The toolchain and
 manifest pin Lean 4.30.0 and Mathlib v4.30.0. The last command prints
 the types of 13 declarations and reports the axiom dependencies of 32.
 The only axioms used by these proofs are `propext`, `Classical.choice`
@@ -36,6 +43,10 @@ import Papers.RegularityTowerHeight
 ## Correspondence with the paper
 
 All names in the table are relative to `RegularityTowerHeight.V2`.
+The namespace `V2` and the working title *Optimal Tower Heights for
+Regularity Partitions* in the source files refer to the same manuscript.
+The [original verification tag](https://github.com/Yazum/regularity-tower-height/tree/manuscript-v2-lean-v1)
+identifies the same Lean sources, not a preprint version number.
 
 | Manuscript | Declarations | Source |
 | --- | --- | --- |
@@ -45,10 +56,14 @@ All names in the table are relative to `RegularityTowerHeight.V2`.
 | Four fixed positive powers of a common parameter | `fixed_powers` | [FixedPowers](Papers/RegularityTowerHeight/FixedPowers.lean) |
 | Measurable upper bounds and removal of auxiliary coordinates | `Measured.common_weighted`, `Measured.independent_atomless`, `Measured.undo_common`, `Measured.undo_both` | [GeneralUpper](Papers/RegularityTowerHeight/GeneralUpper.lean), [UndoAuxiliary](Papers/RegularityTowerHeight/UndoAuxiliary.lean) |
 
-For Theorem 1.2 the finite partitions have the same number of classes
-on both sides, and all cross pairs count. The four-parameter estimate
-uses the small-parameter regime in the theorem. The weighted formulation
-allows auxiliary coordinates and fractional tests.
+In Theorem 1.2 the finite partitions have the same number of classes
+on both sides, and all cross pairs count. The four-parameter bound is
+$\Theta(1/(b\varepsilon^2\max\{u,v\}))$ for relative test sizes $u,v$,
+density tolerance $\varepsilon$ and exceptional proportion $b$.
+Writing $\rho$ and $\lambda$ for the minimum and maximum of these four
+parameters, the estimate holds as they tend to zero with
+$\lambda\log^2(1/\rho)\to 0$. The weighted formulation allows auxiliary
+coordinates and fractional tests.
 
 ## Proof guide
 
@@ -72,7 +87,14 @@ doubly stochastic completion followed by Birkhoff's theorem for the
 two-copy argument. Sampled words are trimmed to the prescribed weight;
 fractional tests are reduced to endpoints by linearity.
 
-Under human direction, OpenAI systems developed the arguments and their
-simplifications and prepared the Lean proofs. Some source comments retain
-the working labels of earlier versions of these arguments (including
-U, L and §78). They are not references to additional prerequisites.
+## AI use
+
+ChatGPT 6.3 Astra developed the constructions and proofs, including the
+simplifications in this version. AI also checked the mathematical arguments
+and prepared the draft and the Lean formalization.
+
+## License
+
+The original Lean code in this repository is licensed under the
+[Apache License, Version 2.0](LICENSE). This license does not cover the
+paper. Lean, Mathlib and other dependencies retain their own licenses.
